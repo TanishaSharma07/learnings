@@ -1,0 +1,1 @@
+seperate numeber with comma's (INR MONEY)  => num.tolocaleString("en-IN")

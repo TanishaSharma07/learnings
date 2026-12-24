@@ -56,4 +56,35 @@ app.use((err,req,res,next)=>{
     res.status(status).send(message);//to trigger the default error handeler (to show err on page)
 })
 ```
+# 4) Handeling Async errors
+in async route, we just cannot write  throw new ExpressError(); bcs the async fxn do not automatically calls next() so we need to wrap the error into next
+## Try -Catch for async (basic way)
+
+for fixed/expected async errors we can define them and call next(new ExpressError()) but for multiple or to be safe from any unexpected one we wrap the code of every async fxn of route in a try catch block for ex :-
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/6efb1dec-c18f-43e3-b12e-998cd1812f92" />
+
+# 5) Wrap async (enhanced way to do try catch work)
+ adding try catch with each route is bulky and repetitive, to avoid that we can use a WrapAsync fxn 
+ ### Wrap async Fxn--- 
+ a fxn that takes a fxn (say fn) as parameter , returns a fxn that executes fn 
+**structure** : -
+```
+  function asyncWrap(fn){
+return function(){
+    fn();
+}
+};
+```
+### Usage of async Wrap : -
+```
+  function asyncWrap(fn){
+return function(req,res,next){
+  try{
+  return fn(req,res,next)
+}catch(err){
+next(err)// can also use custom error 
+};
+```
+> wrap Every async fxn in wrapAsync
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3f6eeb07-abb1-47bd-b884-90881c7268df" />
 

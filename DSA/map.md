@@ -78,8 +78,13 @@ for (auto it = m.rbegin(); it != m.rend(); ++it)
 
 // Descending order map
 map<int, int, greater<int>> desc;
-```
 
+// Access next element (to track current and adjecent pairs)
+```cpp
+next(it);
+next->first;
+next->second;
+```
 Check for `end()` before reading `lb` or `ub`. Use `m.lower_bound(x)`, not `lower_bound(m.begin(), m.end(), x)`, which is O(n) on a map.
 
 ## Common patterns and mistakes

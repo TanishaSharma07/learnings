@@ -1,3 +1,4 @@
+### Note( for detail explanation we can prefer: - https://www.mongodb.com/company/blog/mongodb/6-rules-of-thumb-for-mongodb-schema-design
 # Type of  Relationships
 - one to one
 ## one to few
@@ -13,3 +14,112 @@
 - so we stored the reference to child in our parent Doc
 - Ex: -  orders placed by customer
   <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c3389a1a-cb1b-488e-9b8d-76d2e53e37b9" />
+  
+- **example**:- the orders Feild of Customer model schema is a reference from Order model
+
+```javascript
+   
+  const mongoose = require("mongoose");
+const main = require("../init");
+
+const orderSchema = new mongoose.Schema({
+    food: String,
+    price: Number
+});
+
+const customerSchema = new mongoose.Schema({
+    name: {
+        type: String
+    },
+    orders: [{
+       type: mongoose.Schema.Types.ObjectId, //for ID
+        ref: "Order"
+    }]
+});
+
+// Create models FIRST
+const Order = mongoose.model("Order", orderSchema);
+const Customer = mongoose.model("Customer", customerSchema);
+
+// Then define function
+
+const addOrders = async () => {
+    const res = await Order.insertMany([
+        {
+            food: "Samosa",
+            price: 12
+        },
+        {
+            food: "Dosa",
+            price: 300
+        },
+        {
+            food: "Cold-coffee",
+            price: 60
+        }
+    ]);
+
+    console.log(res);
+};
+const addCustomer= async()=>{
+const cust1= new Customer({
+    name:"Rahul Kumar",
+});
+let order1= await Order.findOne({food:"Samosa"})
+let order2=await Order.findOne({food:"Cold-coffee"});
+cust1.orders.push(order1); // even whole object is pushed but the Id is saved only bcs orders feild has a type:-objectId
+cust1.orders.push(order2);
+ let res=await cust1.save();
+ console.log(res);
+}
+// Call function
+addOrders();
+```
+ ## Populate
+ it is a method that helps to replace referenced object IDs with actual obect document
+ - **example :**- Here in place of objIds , all oeders are printed
+ ```javascript
+ let findCust = async () => {
+    let cust = await Customer.find({}).populate("orders");
+
+    cust.forEach((customer) => {
+        console.log("Customer:", customer.name);
+
+        customer.orders.forEach((order) => {
+            console.log("Food:", order.food);
+            console.log("Price:", order.price);
+        });
+    });
+};
+
+findCust();
+```
+## One to squillions :-
+- A relationship in which one parent document is related to a very large number of child documents (potentially millions). In this case, we store the parent's reference (ObjectId) in each child document instead of storing all child references in the parent.
+
+Example: One user having millions of posts or comments.
+```javascript
+const addData=async ()=>{
+    let User1=await new User({
+     username: "Priya",
+     email : " Priya123gmail.com",
+    })
+
+    const Post1=new Post({
+      content:"How To Improve Focus",
+      likes:50
+    })
+     const Post2=new Post({
+      content:"Lemme Introduce my pets",
+      likes:501
+    })
+
+    Post1.user=User1,
+ Post2.user=User1,
+await User1.save()
+await Post1.save()
+await Post2.save()
+console.log("Data Added Successfully!")
+}
+addData()
+```

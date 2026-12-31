@@ -78,7 +78,7 @@ addOrders();
  ## Populate
  it is a method that helps to replace referenced object IDs with actual obect document
  - **example :**- Here in place of objIds , all oeders are printed
- ```javascript
+   ```javascript
  let findCust = async () => {
     let cust = await Customer.find({}).populate("orders");
 
@@ -94,6 +94,7 @@ addOrders();
 
 findCust();
 ```
+
 ## One to squillions :-
 - A relationship in which one parent document is related to a very large number of child documents (potentially millions). In this case, we store the parent's reference (ObjectId) in each child document instead of storing all child references in the parent.
 
@@ -123,3 +124,37 @@ console.log("Data Added Successfully!")
 }
 addData()
 ```
+
+
+## Handeling Deletions in RelationShips
+1) if we want to dlt a doc and don't want its related docs to be dlted we can dltthat doc sepratly.
+2) if we want cascading deletions , means the related docs should also gets deleted
+in this techniques we use 2 query mddle wares
+`
+- pre :- Runs before the query is executed
+- post :- Runs after the query is executed
+  for example:-
+  ```javascript
+  customerSchema.post("findOneAndDelete", async (customer) => {
+
+    if (!customer) return;
+
+    if (customer.orders.length) {
+        let res = await Order.deleteMany({
+            _id: { $in: customer.orders }
+        });
+
+        console.log(res);
+    }
+});
+const dltCust =async()=>{
+    let data= await Customer.findByIdAndDelete("6b3544db481585be1bed4fe0")
+    console.log(data);
+}
+// dltCust()
+```
+`
+- here firstly the query   let data= await Customer.findByIdAndDelete("6b3544db481585be1bed4fe0")
+- this will triger the middleware ( customerSchema.post("findOneAndDelete", async (customer)  
++  Here , the method findByIdAndDelete trigers findOneAndDlt theres no seperate middleware exists for  findByIdAndDelete query
+

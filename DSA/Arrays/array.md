@@ -25,7 +25,9 @@
 2. Fix `i`.
 3. Two pointers on the rest: `j = i + 1`, `k = n - 1`.
 4. Sum too small → `j++`. Too big → `k--`.
-5. Match → save, move both, skip repeated values.
+5. Match → save, move both, skip repeated values at all 3 positions.
+6. for `i` , before 2nd loop  **if(i>0&&nums[i]==nums[i-1])**
+7. for j and k, after pushing valid array and shifting both **while(j>k && nums[j]==nums[j+1])j-- ; similiar for k**
 
 - **Key syntax:** `while (j < k)`, and skip `i` with `if (i > 0 && nums[i] == nums[i-1]) continue;`
 - **Cost:** O(n^2) time
@@ -48,6 +50,6 @@
 
 | Problem | Fix | Search with |
 | --- | --- | --- |
-| Two Sum | 1 number | hashmap |
+| Two Sum | 1 number | hashmap (reserves index) |
 | 3Sum | 1 number | two pointers (sorted) |
 | 4Sum | 2 numbers | two pointers (sorted) |
